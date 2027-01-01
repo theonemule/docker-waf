@@ -24,7 +24,7 @@ kind load docker-image --name "$name" "$edge_image" "$controller_image"
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.4.0/standard-install.yaml
 kubectl wait --for=condition=Established crd/gatewayclasses.gateway.networking.k8s.io crd/gateways.gateway.networking.k8s.io crd/httproutes.gateway.networking.k8s.io crd/referencegrants.gateway.networking.k8s.io --timeout=90s
 umask 077
-openssl rand -hex 32 > "$tmp/token"; openssl rand -hex 24 > "$tmp/password"
+openssl rand -hex 32 > "$tmp/token"; openssl rand -hex 24 | tr -d '\n' > "$tmp/password"
 dns=test-lightedge-appliance.lightedge-system.svc
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout "$tmp/admin.key" -out "$tmp/admin.crt" -subj "/CN=$dns" -addext "subjectAltName=DNS:$dns" >/dev/null 2>&1
 hash=$(tr -d '\n' < "$tmp/token" | sha256sum | cut -d' ' -f1)
